@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logistik Sejahtera OS | Warehouse Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; scroll-behavior: smooth; }
+        .nav-active { @apply bg-blue-600 text-white shadow-lg shadow-blue-900/20; }
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+        /* Animasi Transisi */
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 min-h-screen flex">
+
+    <aside class="w-72 bg-slate-900 text-white p-6 hidden md:flex flex-col border-r border-slate-800">
+        <div class="flex items-center gap-3 mb-10 px-2">
+            <div class="bg-blue-500 p-2 rounded-lg">
+                <i class="fas fa-boxes-packing text-white text-xl"></i>
+            </div>
+            <h1 class="font-bold text-lg tracking-tight">Logistik <span class="text-blue-400">Sejahtera</span></h1>
+        </div>
+        
+        <nav class="space-y-1 flex-1">
+            <button onclick="switchView('ringkasan')" id="btn-ringkasan" class="nav-btn flex items-center gap-3 w-full p-3 rounded-xl text-sm font-medium transition-all nav-active">
+                <i class="fas fa-chart-pie w-5"></i> Ringkasan Utama
+            </button>
+            <button onclick="switchView('inventori')" id="btn-inventori" class="nav-btn flex items-center gap-3 w-full p-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800 transition-all">
+                <i class="fas fa-warehouse w-5"></i> Manajemen Stok
+            </button>
+            <button onclick="switchView('riwayat')" id="btn-riwayat" class="nav-btn flex items-center gap-3 w-full p-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800 transition-all">
+                <i class="fas fa-receipt w-5"></i> Log Transaksi
+            </button>
+        </nav>
+
+        <div class="pt-6 border-t border-slate-800">
+            <button onclick="switchView('pengaturan')" id="btn-pengaturan" class="nav-btn flex items-center gap-3 w-full p-3 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800 transition-all">
+                <i class="fas fa-sliders w-5"></i> Pengaturan
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-screen overflow-hidden">
+        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 flex-shrink-0">
+            <h2 id="view-title" class="text-xl font-bold text-slate-800">Ringkasan Utama</h2>
+            <div class="flex items-center gap-4">
+                <div class="text-right mr-4 hidden sm:block">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Admin Gudang</p>
+                    <p class="text-sm font-semibold text-slate-700">Icad Dsgn</p>
+                </div>
+                <div class="h-10 w-10 bg-gradient-to-tr from-blue-600 to-blue-400 rounded-xl flex items-center justify-center text-white font-bold shadow-md shadow-blue-100">
+                    IC
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-8">
+            
+            <section id="view-ringkasan" class="view-section active fade-in space-y-8">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-2 bg-blue-50 text-blue-600 rounded-lg"><i class="fas fa-cubes"></i></div>
+                        </div>
+                        <p class="text-slate-400 text-[10px] font-bold uppercase">Total Unit Stok</p>
+                        <h3 id="stat-total" class="text-3xl font-bold">0</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-l-amber-500 border border-slate-200">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-2 bg-amber-50 text-amber-600 rounded-lg"><i class="fas fa-clock"></i></div>
+                        </div>
+                        <p class="text-amber-600 text-[10px] font-bold uppercase">Mendekati Expired</p>
+                        <h3 id="stat-near" class="text-3xl font-bold text-amber-600">0</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-l-red-500 border border-slate-200">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-2 bg-red-50 text-red-600 rounded-lg"><i class="fas fa-calendar-xmark"></i></div>
+                        </div>
+                        <p class="text-red-600 text-[10px] font-bold uppercase">Sudah Expired</p>
+                        <h3 id="stat-expired" class="text-3xl font-bold text-red-600">0</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-l-emerald-500 border border-slate-200">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i class="fas fa-truck-fast"></i></div>
+                        </div>
+                        <p class="text-emerald-600 text-[10px] font-bold uppercase">Distribusi Aktif</p>
+                        <h3 id="stat-dist" class="text-3xl font-bold text-emerald-600">0</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/30">
+                        <div>
+                            <h3 class="font-bold text-slate-800">Saran Pengeluaran Barang</h3>
+                            <p class="text-[10px] text-slate-400">Diurutkan berdasarkan prioritas keselamatan konsumen (FEFO)</p>
+                        </div>
+                    </div>
+                    <div id="fefo-container" class="p-0 overflow-x-auto">
+                        </div>
+                </div>
+            </section>
+
+            <section id="view-inventori" class="view-section fade-in space-y-6">
+                <div class="flex justify-between items-center bg-white p-6 rounded-3xl border border-slate-200">
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-800">Basis Data Gudang</h3>
+                        <p class="text-xs text-slate-500">Kelola informasi barang masuk dan keluar secara terstruktur.</p>
+                    </div>
+                    <button onclick="openModal()" class="bg-slate-900 text-white px-6 py-3 rounded-2xl text-sm font-bold shadow-xl hover:bg-slate-800 transition active:scale-95">
+                        <i class="fas fa-plus mr-2"></i> Input Stok Baru
+                    </button>
+                </div>
+                <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+                    <div id="inventory-full-container"></div>
+                </div>
+            </section>
+
+            <section id="view-riwayat" class="view-section fade-in space-y-6">
+                <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 font-bold bg-slate-50/50">Log Audit Sistem</div>
+                    <div id="history-container" class="divide-y divide-slate-50">
+                        </div>
+                </div>
+            </section>
+
+            <section id="view-pengaturan" class="view-section fade-in space-y-6">
+                <div class="max-w-xl bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-lg mb-6">Database Control</h3>
+                    <div class="space-y-4">
+                        <div class="p-5 bg-red-50 rounded-2xl border border-red-100 flex items-center justify-between">
+                            <div>
+                                <p class="font-bold text-red-700 text-sm">Hapus Semua Data</p>
+                                <p class="text-xs text-red-600/70 italic">Membersihkan LocalStorage secara permanen.</p>
+                            </div>
+                            <button onclick="clearAllData()" class="bg-red-600 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-red-700">WIPE DATA</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div id="modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="bg-slate-900 p-8 text-white">
+                <div class="flex justify-between items-center mb-1">
+                    <h3 class="text-2xl font-bold">Input Inventori</h3>
+                    <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white transition"><i class="fas fa-times text-xl"></i></button>
+                </div>
+                <p class="text-slate-400 text-xs">Pastikan data sesuai dengan fisik gudang.</p>
+            </div>
+            <form id="itemForm" class="p-8 space-y-5">
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1.5 ml-1">Nama Produk</label>
+                    <input type="text" id="nama" required placeholder="Contoh: Susu UHT 1L" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-blue-100 focus:bg-white focus:border-blue-500 outline-none transition-all">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1.5 ml-1">Jumlah Unit</label>
+                        <input type="number" id="jumlah" required placeholder="0" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-blue-100 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1.5 ml-1">Lokasi</label>
+                        <select id="status" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none appearance-none">
+                            <option value="Gudang">Gudang Utama</option>
+                            <option value="Distribusi">Distribusi</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-red-500 uppercase block mb-1.5 ml-1">Tanggal Kedaluwarsa</label>
+                    <input type="date" id="expired" required class="w-full p-4 bg-red-50 border border-red-100 rounded-2xl outline-none focus:ring-4 focus:ring-red-50 transition-all font-bold text-red-700">
+                </div>
+                <button type="submit" class="w-full py-5 bg-blue-600 text-white font-bold rounded-2xl shadow-xl shadow-blue-200 hover:bg-blue-700 transition transform active:scale-95 mt-4">
+                    SIMPAN KE DATABASE
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // -- CORE ENGINE --
+        let db = JSON.parse(localStorage.getItem('ls_v3_db')) || [];
+        let history = JSON.parse(localStorage.getItem('ls_v3_history')) || [];
+
+        function switchView(viewId) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.getElementById('view-' + viewId).classList.add('active');
+            
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('nav-active', 'text-white', 'bg-blue-600');
+                b.classList.add('text-slate-400');
+            });
+            document.getElementById('btn-' + viewId).classList.add('nav-active');
+            
+            const titles = { ringkasan: 'Ringkasan Utama', inventori: 'Manajemen Stok', riwayat: 'Log Transaksi', pengaturan: 'Pengaturan' };
+            document.getElementById('view-title').innerText = titles[viewId];
+
+            renderData();
+        }
+
+        function openModal() { document.getElementById('modal').classList.remove('hidden'); }
+        function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+        document.getElementById('itemForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const item = {
+                id: Date.now(),
+                nama: document.getElementById('nama').value,
+                jumlah: parseInt(document.getElementById('jumlah').value),
+                status: document.getElementById('status').value,
+                expired: document.getElementById('expired').value,
+                created: new Date().toLocaleString()
+            };
+            db.push(item);
+            addHistory(`Input barang baru: ${item.nama} sejumlah ${item.jumlah} Pcs`);
+            save();
+            closeModal();
+            e.target.reset();
+        });
+
+        function addHistory(msg) {
+            history.unshift({ time: new Date().toLocaleString(), action: msg });
+        }
+
+        function shipItem(id) {
+            const item = db.find(i => i.id === id);
+            item.status = 'Distribusi';
+            addHistory(`Barang [${item.nama}] dipindahkan ke Distribusi`);
+            save();
+        }
+
+        function deleteItem(id) {
+            const item = db.find(i => i.id === id);
+            db = db.filter(i => i.id !== id);
+            addHistory(`Penghapusan data barang: ${item.nama}`);
+            save();
+        }
+
+        function save() {
+            localStorage.setItem('ls_v3_db', JSON.stringify(db));
+            localStorage.setItem('ls_v3_history', JSON.stringify(history));
+            renderData();
+        }
+
+        function clearAllData() {
+            if(confirm("PERINGATAN: Semua data akan dihapus permanen. Lanjutkan?")) {
+                db = []; history = []; save();
+            }
+        }
+
+        // --- UI LOGIC ---
+        function getConditionLabel(expiredDate) {
+            const today = new Date();
+            const expDate = new Date(expiredDate);
+            const diffDays = Math.ceil((expDate - today) / (1000 * 60 * 60 * 24));
+
+            if (diffDays < 0) return { 
+                text: 'SUDAH EXPIRED', 
+                color: 'bg-red-100 text-red-600 border-red-200', 
+                icon: 'fa-circle-xmark', 
+                priority: 1, 
+                blocked: true 
+            };
+            if (diffDays <= 30) return { 
+                text: 'MENDEKATI EXPIRED', 
+                color: 'bg-amber-100 text-amber-600 border-amber-200', 
+                icon: 'fa-triangle-exclamation', 
+                priority: 2, 
+                blocked: false 
+            };
+            return { 
+                text: 'KONDISI AMAN', 
+                color: 'bg-emerald-100 text-emerald-600 border-emerald-200', 
+                icon: 'fa-circle-check', 
+                priority: 3, 
+                blocked: false 
+            };
+        }
+
+        function renderData() {
+            renderStats();
+            renderTables();
+            renderHistory();
+        }
+
+        function renderStats() {
+            const today = new Date();
+            let total = 0, near = 0, exp = 0, dist = 0;
+            db.forEach(i => {
+                total += i.jumlah;
+                if (i.status === 'Distribusi') dist++;
+                const label = getConditionLabel(i.expired);
+                if (label.priority === 1) exp++;
+                else if (label.priority === 2) near++;
+            });
+            document.getElementById('stat-total').innerText = total.toLocaleString();
+            document.getElementById('stat-near').innerText = near;
+            document.getElementById('stat-expired').innerText = exp;
+            document.getElementById('stat-dist').innerText = dist;
+        }
+
+        function renderTables() {
+            // KONSEP PENGURUTAN: Expired (1) -> Near (2) -> Aman (3)
+            const sorted = [...db].sort((a, b) => {
+                const labelA = getConditionLabel(a.expired);
+                const labelB = getConditionLabel(b.expired);
+                // Sort by priority first
+                if (labelA.priority !== labelB.priority) return labelA.priority - labelB.priority;
+                // If same priority, sort by date
+                return new Date(a.expired) - new Date(b.expired);
+            });
+
+            const html = sorted.length === 0 ? `<div class="p-12 text-center text-slate-400 italic">Belum ada data di gudang.</div>` : `
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 text-[10px] uppercase font-bold text-slate-400">
+                        <tr>
+                            <th class="px-6 py-4">Nama Inventori</th>
+                            <th class="px-6 py-4">Status & Stok</th>
+                            <th class="px-6 py-4">Label Penanda</th>
+                            <th class="px-6 py-4">Tanggal Exp</th>
+                            <th class="px-6 py-4 text-right">Tindakan</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        ${sorted.map(i => {
+                            const label = getConditionLabel(i.expired);
+                            return `
+                            <tr class="hover:bg-slate-50 transition group">
+                                <td class="px-6 py-5">
+                                    <p class="font-bold text-slate-700">${i.nama}</p>
+                                    <p class="text-[9px] text-slate-400">ID: ${i.id}</p>
+                                </td>
+                                <td class="px-6 py-5">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="h-1.5 w-1.5 rounded-full ${i.status === 'Gudang' ? 'bg-blue-500' : 'bg-emerald-500'}"></span>
+                                        <span class="text-xs font-bold text-slate-600">${i.status}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 font-medium">${i.jumlah} Pcs</p>
+                                </td>
+                                <td class="px-6 py-5">
+                                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl border w-fit ${label.color}">
+                                        <i class="fas ${label.icon} text-[10px]"></i>
+                                        <span class="text-[9px] font-extrabold uppercase tracking-tight">${label.text}</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-5">
+                                    <p class="text-sm font-bold text-slate-600 font-mono">${i.expired}</p>
+                                </td>
+                                <td class="px-6 py-5 text-right">
+                                    <div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition">
+                                        ${i.status === 'Gudang' ? `
+                                            <button onclick="shipItem(${i.id})" 
+                                                class="h-10 w-10 flex items-center justify-center rounded-xl transition ${label.blocked ? 'bg-slate-100 text-slate-300' : 'bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white'}" 
+                                                ${label.blocked ? 'disabled' : ''}>
+                                                <i class="fas fa-paper-plane"></i>
+                                            </button>` : ''}
+                                        <button onclick="deleteItem(${i.id})" class="h-10 w-10 flex items-center justify-center bg-red-50 text-red-400 hover:bg-red-500 hover:text-white rounded-xl transition">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById('fefo-container').innerHTML = html;
+            document.getElementById('inventory-full-container').innerHTML = html;
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('history-container');
+            if (history.length === 0) {
+                container.innerHTML = `<p class="p-10 text-center text-slate-400 italic text-sm">Tidak ada log aktivitas.</p>`;
+                return;
+            }
+            container.innerHTML = history.slice(0, 10).map(h => `
+                <div class="p-5 flex gap-4 items-center hover:bg-slate-50 transition">
+                    <div class="h-10 w-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-500 flex-shrink-0"><i class="fas fa-history text-xs"></i></div>
+                    <div>
+                        <p class="text-sm font-semibold text-slate-700 leading-tight">${h.action}</p>
+                        <p class="text-[10px] text-slate-400 font-medium uppercase mt-1 tracking-wider">${h.time}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Init
+        renderData();
+    </script>
+</body>
+</html>
